@@ -2,6 +2,7 @@ import time
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import pandas as pd
 
 BASE_URL = "https://books.toscrape.com/"
 
@@ -46,16 +47,34 @@ def get_categories():
     return categories
 
 
+def scrape_category(name, url):
+    """Scrape every page of one category, following the 'next' link until it runs out."""
+    books = []
+
+    while url:
+        html = fetch(url)
+        if html is None:
+            break
+
+        books.extend(parse_books(html, name))
+
+        soup = BeautifulSoup(html, "lxml")
+        next_link = soup.select_one("li.next a")
+        url = urljoin(url, next_link["href"]) if next_link else None
+
+        time.sleep(1)
+
+    return books
+
+
 all_books = []
 
 for name, url in get_categories():
-    print(f"Scraping {name}...")
+    books = scrape_category(name, url)
+    print(f"{name}: {len(books)}")
+    all_books.extend(books)
 
-    html = fetch(url)
-    if html is None:
-        continue
+print(f"\nCollected {len(all_books)} books")
 
-    all_books.extend(parse_books(html,name))
-    time.sleep(1)
-
-print(f"Collected {len(all_books)} books)")
+df = pd.DataFrame(all_books)
+df.to_csv("data/books_raw.csv", index=False)
