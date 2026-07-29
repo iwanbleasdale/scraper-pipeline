@@ -59,6 +59,7 @@ def scrape_category(name, url):
         books.extend(parse_books(html, name))
 
         soup = BeautifulSoup(html, "lxml")
+        # The "next" link only exists while there are more pages — its absence ends the loop
         next_link = soup.select_one("li.next a")
         url = urljoin(url, next_link["href"]) if next_link else None
 
