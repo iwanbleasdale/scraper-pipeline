@@ -2,14 +2,24 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+
 BASE_URL = "https://books.toscrape.com/catalogue/page-{}.html"
 
+
 def fetch_page(page_number):
-    """Fetch one page of results and return its HTML."""
+    """Fetch one page of results and return its HTML, or None if it fails"""
     url = BASE_URL.format(page_number)
-    response = requests.get(url)
+
+    try:
+        response = requests.get(url, timeout=10)    # give up after 10 seconds
+        response.raise_for_status()                 # turns bad status code into an error
+    except requests.RequestException as e:
+        print(f" Failed on page {page_number}: {e}")
+        return None
+    
     response.encoding = "utf-8"
     return response.text
+
 
 def parse_page(html):
     """Extract every book on a page as a list of dictionaries."""
@@ -29,9 +39,13 @@ def parse_page(html):
 
 all_books = []
 
-for page in range(1,4):
+for page in range(1,51):
     print(f"Fetching page {page}...")
     html = fetch_page(page)
+
+    if html is None:
+        continue
+
     all_books.extend(parse_page(html))
     time.sleep(1)                       # pauses a second between requests (politeness)
 
