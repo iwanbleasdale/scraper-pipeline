@@ -16,5 +16,11 @@ print(df.dtypes)
 print("Unmapped ratings:", df["rating"].isna().sum())
 print("Categories:", df["category"].nunique())
 
+# The catalogue lists one title twice in the same category at different prices.
+# Keep lower price so that result is deterministic
+before = len(df)
+df = df.sort_values("price").drop_duplicates(["title", "category"], keep="first")
+print(f"Dropped {before - len(df)} duplicate rows")
+
 df.to_csv("data/books_clean.csv", index=False)
 print(f"Saved {len(df)} rows")
