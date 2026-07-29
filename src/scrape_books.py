@@ -34,11 +34,28 @@ def parse_books(html, category):
     return results
 
 
-# Test on a single category first
-test_url = urljoin(BASE_URL, "catalogue/category/books/travel_2/index.html")
+def get_categories():
+    """Return a list of (name, url) pairs for every category in the sidebar."""
+    html = fetch(BASE_URL)
+    soup = BeautifulSoup(html, "lxml")
 
-html = fetch (test_url)
-books = parse_books(html, "Travel")
+    categories = []
+    # nested "ul ul" skips parent "Books" and gets only the 50 real categories
+    for link in soup.select("div.side_categories ul ul li a"):
+        categories.append((link.text.strip(), urljoin(BASE_URL, link["href"])))
+    return categories
 
-print(f"Found {len(books)} books")
-print(books[0])
+
+all_books = []
+
+for name, url in get_categories():
+    print(f"Scraping {name}...")
+
+    html = fetch(url)
+    if html is None:
+        continue
+
+    all_books.extend(parse_books(html,name))
+    time.sleep(1)
+
+print(f"Collected {len(all_books)} books)")
