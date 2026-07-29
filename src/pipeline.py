@@ -1,6 +1,7 @@
 import time
 import requests
 from bs4 import BeautifulSoup
+import pandas as pd
 
 
 BASE_URL = "https://books.toscrape.com/catalogue/page-{}.html"
@@ -51,3 +52,8 @@ for page in range(1,51):
 
 print(f"Collected {len(all_books)} books")
 print(all_books[0])
+
+
+df = pd.DataFrame(all_books)
+df.to_csv("data/books_raw.csv", index=False)
+print(f"Saved {len(df)} rows to data/books_raw.csv")
